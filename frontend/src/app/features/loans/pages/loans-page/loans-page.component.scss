@@ -1,0 +1,374 @@
+:host {
+  display: block;
+}
+
+// ---------------------------------------------------------------------------
+// App shell / top bar — clean, light, low elevation. Divider via shadow only.
+// ---------------------------------------------------------------------------
+.loans-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: var(--app-space-3);
+  height: 64px;
+  padding-inline: var(--app-space-6);
+  background: color-mix(in srgb, var(--app-slate-50) 88%, #fff);
+  backdrop-filter: saturate(1.4) blur(8px);
+  color: var(--app-slate-900);
+  box-shadow: var(--app-shadow-sm);
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    font-size: var(--app-font-md);
+    font-weight: var(--app-weight-bold);
+    letter-spacing: -0.01em;
+  }
+
+  &__brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--app-radius-sm);
+    background: linear-gradient(135deg, var(--app-primary), #00acc1);
+    color: #fff;
+
+    mat-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 20px;
+    }
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__user {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    font-size: var(--app-font-sm);
+    font-weight: var(--app-weight-medium);
+    color: var(--app-slate-600);
+
+    &-icon {
+      width: 22px;
+      height: 22px;
+      font-size: 22px;
+      color: var(--app-slate-400);
+    }
+  }
+
+  &__logout {
+    color: var(--app-slate-500);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Page container
+// ---------------------------------------------------------------------------
+.loans-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--app-space-8) var(--app-space-6) var(--app-space-16);
+
+  &__new {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-2);
+  }
+
+  &__filters {
+    margin-bottom: var(--app-space-4);
+  }
+
+  // Segmented control (mat-button-toggle-group) for the status filter.
+  &__status {
+    border-radius: var(--app-radius-pill);
+    overflow: hidden;
+    background: #fff;
+    border-color: var(--app-slate-200);
+    box-shadow: var(--app-shadow-sm);
+
+    .mat-button-toggle {
+      color: var(--app-slate-600);
+      font-weight: var(--app-weight-medium);
+      background: transparent;
+    }
+
+    .mat-button-toggle-checked {
+      background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+      color: var(--app-primary);
+      font-weight: var(--app-weight-semibold);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Summary stat cards
+// ---------------------------------------------------------------------------
+.loans-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--app-space-4);
+  margin-bottom: var(--app-space-6);
+
+  &__card {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-4);
+    padding: var(--app-space-4) var(--app-space-6);
+    background: #fff;
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow-sm);
+    transition: box-shadow var(--app-transition), transform var(--app-transition);
+
+    &:hover {
+      box-shadow: var(--app-shadow-md);
+      transform: translateY(-2px);
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    border-radius: var(--app-radius-md);
+
+    mat-icon {
+      width: 24px;
+      height: 24px;
+      font-size: 24px;
+    }
+  }
+
+  &__card--primary &__icon {
+    background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+    color: var(--app-primary);
+  }
+
+  &__card--warning &__icon {
+    background: var(--app-warning-bg);
+    color: var(--app-warning-fg);
+  }
+
+  &__card--success &__icon {
+    background: var(--app-success-bg);
+    color: var(--app-success-fg);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__value {
+    font-size: var(--app-font-2xl);
+    font-weight: var(--app-weight-bold);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--app-slate-900);
+    font-variant-numeric: tabular-nums;
+
+    &--placeholder {
+      width: 40px;
+      height: 1.6rem;
+      border-radius: var(--app-radius-sm);
+      background: var(--app-slate-100);
+    }
+  }
+
+  &__label {
+    margin-top: var(--app-space-1);
+    font-size: var(--app-font-sm);
+    font-weight: var(--app-weight-medium);
+    color: var(--app-slate-500);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Table card
+// ---------------------------------------------------------------------------
+.loans-card {
+  padding: 0;
+  border: none;
+  border-radius: var(--app-radius-lg);
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--app-shadow-md);
+
+  &__table-wrap {
+    position: relative;
+    max-height: 70vh;
+    overflow: auto;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, #fff 68%, transparent);
+    backdrop-filter: blur(1px);
+    z-index: 5;
+  }
+
+  &__paginator {
+    background: #fff;
+    box-shadow: inset 0 1px 0 var(--app-slate-200);
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--app-space-2);
+    padding: var(--app-space-16) var(--app-space-6);
+    text-align: center;
+    color: var(--app-slate-500);
+
+    &-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 72px;
+      height: 72px;
+      margin-bottom: var(--app-space-2);
+      border-radius: var(--app-radius-pill);
+      background: color-mix(in srgb, var(--app-primary) 10%, transparent);
+      color: var(--app-primary);
+
+      mat-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 36px;
+      }
+    }
+
+    &-title {
+      margin: 0;
+      font-size: var(--app-font-md);
+      font-weight: var(--app-weight-semibold);
+      color: var(--app-slate-900);
+    }
+
+    &-subtitle {
+      margin: 0 0 var(--app-space-3);
+      max-width: 340px;
+      font-size: var(--app-font-sm);
+      line-height: 1.5;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--app-space-2);
+    }
+  }
+}
+
+.loans-table {
+  width: 100%;
+  background: #fff;
+
+  th.mat-mdc-header-cell {
+    background: var(--app-slate-50);
+    font-size: var(--app-font-xs);
+    font-weight: var(--app-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--app-slate-500);
+    border-bottom-color: var(--app-slate-200);
+  }
+
+  td.mat-mdc-cell {
+    font-size: var(--app-font-sm);
+    color: var(--app-slate-700);
+    border-bottom-color: var(--app-slate-100);
+  }
+
+  td.mat-mdc-cell,
+  th.mat-mdc-header-cell {
+    padding-block: var(--app-space-4);
+  }
+
+  tr.mat-mdc-row {
+    transition: background-color var(--app-transition);
+
+    &:hover {
+      background: var(--app-slate-50);
+    }
+  }
+
+  &__applicant {
+    font-weight: var(--app-weight-medium);
+    color: var(--app-slate-900);
+  }
+
+  &__numeric {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__actions {
+    width: 120px;
+    text-align: right;
+  }
+
+  // Tonal "Pay" action: tinted primary surface + primary foreground.
+  &__pay {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    border-radius: var(--app-radius-sm);
+    color: var(--app-primary);
+    background: color-mix(in srgb, var(--app-primary) 11%, transparent);
+    transition: background-color var(--app-transition), box-shadow var(--app-transition);
+
+    &:hover:not([disabled]) {
+      background: color-mix(in srgb, var(--app-primary) 18%, transparent);
+    }
+
+    &[disabled] {
+      color: var(--app-slate-400);
+      background: var(--app-slate-100);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Responsive
+// ---------------------------------------------------------------------------
+@media (max-width: 839px) {
+  .loans-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 599px) {
+  .loans-toolbar {
+    padding-inline: var(--app-space-4);
+  }
+
+  .loans-page {
+    padding: var(--app-space-6) var(--app-space-3) var(--app-space-12);
+  }
+
+  .loans-toolbar__user-name {
+    display: none;
+  }
+
+  .loans-page__status {
+    width: 100%;
+    display: flex;
+  }
+}

@@ -1,0 +1,144 @@
+// Shared layout + server-error banner styling for the loan create/payment
+// dialogs. Built on the application design tokens (spacing/type/colour/radius)
+// so the dialogs match the rest of the app. The inline error banner follows the
+// Refactoring UI pattern: an error-tinted surface, a left accent border, an
+// error icon, and dark-red WCAG-AA text. Included via
+// `@include dialog.loan-dialog;` in each dialog's component stylesheet.
+
+@mixin loan-dialog {
+  .loan-dialog__title {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-3);
+    margin: 0 0 var(--app-space-1);
+    font-size: var(--app-font-xl);
+    font-weight: var(--app-weight-semibold);
+    letter-spacing: -0.01em;
+    color: var(--app-slate-900);
+
+    .loan-dialog__title-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--app-radius-md);
+      background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+      color: var(--app-primary);
+
+      mat-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 22px;
+      }
+    }
+  }
+
+  .loan-dialog__subtitle {
+    margin: 0 0 var(--app-space-2);
+    color: var(--app-slate-500);
+    font-size: var(--app-font-sm);
+    line-height: 1.45;
+  }
+
+  .loan-dialog__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--app-space-1);
+    padding-top: var(--app-space-2);
+    min-width: min(380px, 78vw);
+
+    mat-form-field {
+      width: 100%;
+    }
+  }
+
+  // Context block in the payment dialog: applicant + current balance.
+  .loan-dialog__context {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--app-space-4);
+    margin-bottom: var(--app-space-4);
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-md);
+    background: var(--app-slate-100);
+
+    .loan-dialog__context-applicant {
+      margin: 0;
+      font-weight: var(--app-weight-semibold);
+      font-size: var(--app-font-base);
+      color: var(--app-slate-900);
+    }
+
+    .loan-dialog__context-balance {
+      margin: 0;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      .loan-dialog__context-balance-label {
+        display: block;
+        font-size: var(--app-font-xs);
+        font-weight: var(--app-weight-medium);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--app-slate-500);
+      }
+
+      .loan-dialog__context-balance-value {
+        display: block;
+        font-size: var(--app-font-md);
+        font-weight: var(--app-weight-semibold);
+        color: var(--app-slate-900);
+      }
+    }
+  }
+
+  // Inline error banner (Refactoring UI pattern): tinted surface + left accent.
+  .loan-dialog__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--app-space-3);
+    margin-bottom: var(--app-space-4);
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-md);
+    background: var(--app-error-bg);
+    color: var(--app-error-fg);
+    border-left: 3px solid var(--app-error-fg);
+
+    mat-icon {
+      flex: 0 0 auto;
+      color: var(--app-error-fg);
+    }
+
+    .loan-dialog__error-messages {
+      display: flex;
+      flex-direction: column;
+      gap: var(--app-space-1);
+      min-width: 0;
+
+      p {
+        margin: 0;
+        font-size: var(--app-font-sm);
+        font-weight: var(--app-weight-medium);
+        line-height: 1.4;
+      }
+    }
+  }
+
+  .loan-dialog__actions {
+    gap: var(--app-space-2);
+    padding: var(--app-space-2) var(--app-space-6) var(--app-space-4);
+  }
+
+  .loan-dialog__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-2);
+
+    mat-spinner {
+      display: inline-block;
+    }
+  }
+}

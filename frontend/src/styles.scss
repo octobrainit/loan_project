@@ -1,0 +1,211 @@
+// Global styles + Angular Material M3 theme + the application design system.
+//
+// The M3 theme (mat.theme) wires Material's component tokens. On top of it we
+// expose a small, deliberate DESIGN SYSTEM as CSS custom properties — a spacing
+// scale, a type scale, a neutral/semantic colour ramp, a radius scale, and an
+// elevation scale — so every component speaks the same visual language. Tokens
+// follow the principles from Refactoring UI / NN Group: build hierarchy with
+// size + weight + colour, separate with space and soft shadow rather than hard
+// borders, and never use pure black for text.
+
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Design tokens
+// ---------------------------------------------------------------------------
+:root {
+  // Spacing scale (base unit 4px). Apply the "ambiguous spacing" rule: more
+  // space between groups, less within a group.
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-6: 24px;
+  --app-space-8: 32px;
+  --app-space-12: 48px;
+  --app-space-16: 64px;
+
+  // Type scale (rem). Taller line-height for small text, shorter for large.
+  --app-font-xs: 0.75rem; // 12
+  --app-font-sm: 0.875rem; // 14
+  --app-font-base: 1rem; // 16
+  --app-font-md: 1.125rem; // 18
+  --app-font-lg: 1.25rem; // 20
+  --app-font-xl: 1.5rem; // 24
+  --app-font-2xl: 1.875rem; // 30
+  --app-font-3xl: 2.25rem; // 36
+
+  // Weights — limited to a small, intentional set.
+  --app-weight-regular: 400;
+  --app-weight-medium: 500;
+  --app-weight-semibold: 600;
+  --app-weight-bold: 700;
+
+  // Neutral colour ramp (slightly cool slate). Text never uses pure black.
+  --app-slate-900: #0f172a; // primary text (very dark cool slate)
+  --app-slate-700: #334155; // strong secondary text
+  --app-slate-600: #475569; // secondary text
+  --app-slate-500: #64748b; // tertiary / muted labels
+  --app-slate-400: #94a3b8; // disabled / faint icons
+  --app-slate-300: #cbd5e1; // strong divider
+  --app-slate-200: #e2e8f0; // divider / hairline
+  --app-slate-100: #f1f5f9; // tinted surface
+  --app-slate-50: #f8fafc; // app background top
+
+  // Semantic text + tinted surfaces (same hue, lower saturation on tints).
+  --app-primary: var(--mat-sys-primary, #1565c0);
+
+  --app-success-fg: #166534; // green text
+  --app-success-bg: #e7f6ec; // green tint
+  --app-success-border: #bbe6c8;
+
+  --app-warning-fg: #92580a; // amber text
+  --app-warning-bg: #fdf3e2; // amber tint
+  --app-warning-border: #f3dcae;
+
+  --app-error-fg: #b3261e; // red text
+  --app-error-bg: #fdecec; // red tint
+  --app-error-border: #f6c9c6;
+
+  // Radius scale.
+  --app-radius-sm: 8px; // controls / inputs / buttons
+  --app-radius-md: 12px; // small cards
+  --app-radius-lg: 16px; // primary cards
+  --app-radius-pill: 999px;
+
+  // Elevation scale (light comes from above; soft, layered shadows).
+  --app-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+  --app-shadow-md: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.08);
+  --app-shadow-lg: 0 2px 6px rgba(15, 23, 42, 0.06), 0 18px 40px rgba(20, 60, 120, 0.14);
+
+  // Standard transition for hover/focus/press micro-interactions.
+  --app-transition: 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  // Primary text uses the dark cool slate, not pure black.
+  color: var(--app-slate-900);
+
+  // Subtle neutral gradient so the dashboard feels like an app, not a blank page.
+  background-color: var(--app-slate-50);
+  background-image: linear-gradient(180deg, #eef2f8 0%, var(--app-slate-50) 240px, var(--app-slate-50) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: var(--app-primary);
+  text-decoration: none;
+  transition: color var(--app-transition);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Visible, consistent keyboard focus rings across interactive elements.
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--app-primary) 70%, transparent);
+  outline-offset: 2px;
+}
+
+// Subtle hover lift + press feedback on filled (high-emphasis) buttons.
+.mat-mdc-unelevated-button:not([disabled]),
+.mat-mdc-raised-button:not([disabled]) {
+  transition: box-shadow var(--app-transition), transform var(--app-transition);
+
+  &:hover {
+    box-shadow: var(--app-shadow-md);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Material Icons baseline (works whether the font ligatures load via the CDN
+// link in index.html or a local copy).
+.material-icons,
+mat-icon {
+  font-feature-settings: 'liga';
+}
+
+// ---------------------------------------------------------------------------
+// Snackbars — readable, top-positioned, semantic (tinted bg + matching icon).
+// Shown via the interceptor (errors) and the dialogs (success). The leading
+// icon is injected with a ::before glyph so callers only set panelClass.
+// ---------------------------------------------------------------------------
+.app-snackbar {
+  --mdc-snackbar-supporting-text-weight: var(--app-weight-medium);
+  --mdc-snackbar-supporting-text-size: var(--app-font-sm);
+
+  .mdc-snackbar__surface {
+    border-radius: var(--app-radius-md);
+    box-shadow: var(--app-shadow-lg);
+  }
+
+  .mat-mdc-snack-bar-label {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-2);
+  }
+
+  .mat-mdc-snack-bar-label::before {
+    font-family: 'Material Icons';
+    font-size: 20px;
+    line-height: 1;
+    flex: 0 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.app-success-snackbar {
+  --mdc-snackbar-container-color: var(--app-success-bg);
+  --mdc-snackbar-supporting-text-color: var(--app-success-fg);
+  --mat-snack-bar-button-color: var(--app-success-fg);
+
+  .mat-mdc-snack-bar-label::before {
+    content: 'check_circle';
+    color: var(--app-success-fg);
+  }
+}
+
+.app-error-snackbar {
+  --mdc-snackbar-container-color: var(--app-error-bg);
+  --mdc-snackbar-supporting-text-color: var(--app-error-fg);
+  --mat-snack-bar-button-color: var(--app-error-fg);
+
+  .mat-mdc-snack-bar-label::before {
+    content: 'error';
+    color: var(--app-error-fg);
+  }
+}

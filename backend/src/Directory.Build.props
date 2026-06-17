@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <!--
+      We intentionally target net6.0 to match the original Fundo scaffold and the
+      pinned Docker images (sdk:6.0 / aspnet:6.0). Silence the end-of-support
+      advisory (NETSDK1138) so the build stays warning-free.
+    -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+
+</Project>

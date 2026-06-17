@@ -1,0 +1,90 @@
+.login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--app-space-6);
+  // Soft gradient using two hues within ~30° (azure ~212°, cyan ~190°).
+  background: radial-gradient(1100px circle at 12% -5%, rgba(33, 150, 243, 0.20), transparent 46%),
+    radial-gradient(900px circle at 100% 105%, rgba(0, 188, 212, 0.18), transparent 42%),
+    linear-gradient(135deg, #eaf1fb 0%, #e1ecf7 100%);
+
+  &__card {
+    width: 100%;
+    max-width: 400px;
+    padding: var(--app-space-12) var(--app-space-8);
+    text-align: center;
+    border: none;
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow-lg);
+  }
+
+  &__brand {
+    margin-bottom: var(--app-space-8);
+  }
+
+  &__brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: var(--app-space-4);
+    border-radius: var(--app-radius-lg);
+    background: linear-gradient(135deg, #1e88e5, #00acc1);
+    box-shadow: 0 10px 24px rgba(20, 90, 170, 0.32);
+  }
+
+  &__brand-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 38px;
+    color: #fff;
+  }
+
+  &__title {
+    margin: 0 0 var(--app-space-2);
+    font-size: var(--app-font-xl);
+    font-weight: var(--app-weight-bold);
+    letter-spacing: -0.02em;
+    color: var(--app-slate-900);
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: var(--app-slate-500);
+    font-size: var(--app-font-base);
+    line-height: 1.5;
+  }
+
+  &__google {
+    width: 100%;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-space-3);
+    font-weight: var(--app-weight-medium);
+    font-size: var(--app-font-sm);
+    border-radius: var(--app-radius-sm);
+    border-color: var(--app-slate-200);
+    color: var(--app-slate-700);
+    background: #fff;
+    transition: box-shadow var(--app-transition), transform var(--app-transition),
+      border-color var(--app-transition);
+
+    &:hover {
+      border-color: var(--app-slate-300);
+      box-shadow: var(--app-shadow-md);
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  &__google-icon {
+    flex: 0 0 auto;
+  }
+}

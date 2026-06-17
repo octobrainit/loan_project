@@ -1,0 +1,19 @@
+# Build artifacts and dependencies that must never enter the build context.
+# Keeping these out makes the image build faster and avoids leaking host state.
+**/bin/
+**/obj/
+**/node_modules/
+
+# IDE / editor noise
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+
+# OS junk
+**/.DS_Store
+
+# Local env / secrets (defence in depth — these live at the repo root anyway)
+**/.env
+**/.env.*
+!**/.env.example

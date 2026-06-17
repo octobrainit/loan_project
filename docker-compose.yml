@@ -1,0 +1,144 @@
+# ===========================================================================
+# Loan Management System — backend stack (SQL Server + Keycloak + API).
+#
+# Usage:
+#   1. cp .env.example .env   (then fill in the values)
+#   2. add `127.0.0.1 keycloak` to your hosts file (see README — Step 3)
+#   3. docker compose up -d --build
+#
+# Endpoints once healthy:
+#   - Frontend (Angular) .... http://localhost:4200
+#   - API / Swagger ......... http://localhost:5080/swagger
+#   - Keycloak admin ........ http://localhost:8080  (KEYCLOAK_ADMIN creds)
+#
+# `docker compose up -d --build` brings up the WHOLE stack: frontend, API,
+# Keycloak and SQL Server — nothing needs to be started separately. (For
+# frontend hot-reload during development you may still run `npm start` instead.)
+# ===========================================================================
+
+services:
+  # ---------------------------------------------------------------------
+  # SQL Server 2022 — primary datastore for the loans database.
+  # ---------------------------------------------------------------------
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # SQL Server has no native arm64 image; on Apple Silicon (M1/M2/M3) it runs
+    # under Rosetta emulation. Requesting the platform explicitly silences the
+    # mismatch warning. Native arm64 alternative: mcr.microsoft.com/azure-sql-edge.
+    platform: linux/amd64
+    container_name: fundo-sqlserver
+    env_file: .env
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      # The 2022 image ships sqlcmd at /opt/mssql-tools18 (TLS by default, so -C
+      # trusts the self-signed cert). Fall back to the older tools path if needed.
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # ---------------------------------------------------------------------
+  # Keycloak realm renderer — init container.
+  # Renders infra/keycloak/realm-fundo.template.json into the shared
+  # `keycloak_import` volume, substituting the Google OAuth secrets at
+  # runtime so they never have to be committed to the repo.
+  # Runs once and exits 0; Keycloak waits for it via service_completed_successfully.
+  # ---------------------------------------------------------------------
+  keycloak-config:
+    image: alpine:3.20
+    container_name: fundo-keycloak-config
+    env_file: .env
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+    volumes:
+      - ./infra/keycloak:/templates:ro
+      - keycloak_import:/import
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        apk add --no-cache gettext
+        envsubst '$$GOOGLE_CLIENT_ID $$GOOGLE_CLIENT_SECRET' \
+          < /templates/realm-fundo.template.json \
+          > /import/realm-fundo.json
+        echo "Rendered realm-fundo.json into the keycloak_import volume."
+
+  # ---------------------------------------------------------------------
+  # Keycloak 24 — identity provider (Google federation + demo user).
+  # start-dev derives the token issuer from the request host, so the browser
+  # and the API must both reach it at http://keycloak:8080 (see README Step 3).
+  # ---------------------------------------------------------------------
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: fundo-keycloak
+    env_file: .env
+    depends_on:
+      keycloak-config:
+        condition: service_completed_successfully
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_import:/opt/keycloak/data/import:ro
+
+  # ---------------------------------------------------------------------
+  # Loan Management API — .NET 6 ASP.NET Core.
+  # Built from backend/Dockerfile with the build context set to backend/src
+  # (so src.sln and the projects are visible to the build).
+  # ---------------------------------------------------------------------
+  api:
+    build:
+      context: ./backend/src
+      dockerfile: ../Dockerfile
+    container_name: fundo-api
+    env_file: .env
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__LoansDatabase: "Server=sqlserver,1433;Database=FundoLoans;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      Keycloak__Authority: "http://localhost:8080/realms/fundo"
+      Keycloak__MetadataAddress: "http://keycloak:8080/realms/fundo/.well-known/openid-configuration"
+    ports:
+      - "5080:8080"
+
+  # ---------------------------------------------------------------------
+  # Angular 19 frontend — built and served by nginx (SPA fallback).
+  # The API and Keycloak URLs are baked at build time and are browser-facing
+  # (http://localhost:5080 and http://keycloak:8080), so they resolve from the
+  # user's browser, not from inside this container.
+  # ---------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: fundo-frontend
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  sqlserver_data:
+  keycloak_import:

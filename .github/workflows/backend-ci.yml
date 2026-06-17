@@ -1,0 +1,41 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Test (.NET 6)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 6
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Restore
+        run: dotnet restore backend/src/src.sln
+
+      # Building in Release also runs the FUNDO001 analyzer (Fundo.Analyzers) and
+      # any architecture/convention tests, so the build breaks if a read-side
+      # query ever touches the write DbContext.
+      - name: Build
+        run: dotnet build backend/src/src.sln -c Release --no-restore
+
+      - name: Test (with coverage)
+        run: dotnet test backend/src/src.sln -c Release --no-build --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: "**/TestResults/**/coverage.cobertura.xml"
+          if-no-files-found: ignore

@@ -1,0 +1,173 @@
+<mat-toolbar class="loans-toolbar">
+  <span class="loans-toolbar__brand">
+    <span class="loans-toolbar__brand-badge">
+      <mat-icon aria-hidden="true">account_balance</mat-icon>
+    </span>
+    <span class="loans-toolbar__brand-name">Loan Management</span>
+  </span>
+  <span class="loans-toolbar__spacer"></span>
+  @if (userName()) {
+    <span class="loans-toolbar__user">
+      <mat-icon class="loans-toolbar__user-icon" aria-hidden="true">account_circle</mat-icon>
+      <span class="loans-toolbar__user-name">{{ userName() }}</span>
+    </span>
+  }
+  <button
+    mat-icon-button
+    class="loans-toolbar__logout"
+    (click)="logout()"
+    aria-label="Log out"
+    matTooltip="Log out"
+  >
+    <mat-icon>logout</mat-icon>
+  </button>
+</mat-toolbar>
+
+<section class="loans-page">
+  <app-page-header title="Loans" subtitle="Manage applications, balances and payments">
+    <button mat-flat-button color="primary" class="loans-page__new" (click)="openCreateDialog()">
+      <mat-icon>add</mat-icon>
+      <span>New loan</span>
+    </button>
+  </app-page-header>
+
+  <div class="loans-stats" role="list" aria-label="Loan summary">
+    @for (card of statCards; track card.key) {
+      <div
+        class="loans-stats__card"
+        [class.loans-stats__card--primary]="card.tone === 'primary'"
+        [class.loans-stats__card--warning]="card.tone === 'warning'"
+        [class.loans-stats__card--success]="card.tone === 'success'"
+        role="listitem"
+      >
+        <span class="loans-stats__icon" aria-hidden="true">
+          <mat-icon>{{ card.icon }}</mat-icon>
+        </span>
+        <span class="loans-stats__body">
+          @if (stats()) {
+            <span class="loans-stats__value">{{ statValue(card) }}</span>
+          } @else {
+            <span class="loans-stats__value loans-stats__value--placeholder" aria-hidden="true"></span>
+          }
+          <span class="loans-stats__label">{{ card.label }}</span>
+        </span>
+      </div>
+    }
+  </div>
+
+  <div class="loans-page__filters">
+    <mat-button-toggle-group
+      class="loans-page__status"
+      [value]="statusFilter()"
+      (change)="onStatusFilterChange($event)"
+      aria-label="Filter loans by status"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle [value]="''">All</mat-button-toggle>
+      <mat-button-toggle value="Active">Active</mat-button-toggle>
+      <mat-button-toggle value="Paid">Paid</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <mat-card class="loans-card" appearance="outlined">
+    <div class="loans-card__table-wrap">
+      @if (loading()) {
+        <div class="loans-card__overlay">
+          <mat-spinner diameter="44" />
+        </div>
+      }
+
+      <table
+        mat-table
+        matSort
+        [dataSource]="loans()"
+        [trackBy]="trackByLoanId"
+        (matSortChange)="onSortChange($event)"
+        class="loans-table"
+      >
+        <ng-container matColumnDef="applicantName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="applicantName">Applicant</th>
+          <td mat-cell *matCellDef="let loan" class="loans-table__applicant">
+            {{ loan.applicantName }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="amount" class="loans-table__numeric">
+            Amount
+          </th>
+          <td mat-cell *matCellDef="let loan" class="loans-table__numeric">
+            {{ loan.amount | currency }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="currentBalance">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header="currentBalance"
+            class="loans-table__numeric"
+          >
+            Current balance
+          </th>
+          <td mat-cell *matCellDef="let loan" class="loans-table__numeric">
+            {{ loan.currentBalance | currency }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header="status">Status</th>
+          <td mat-cell *matCellDef="let loan">
+            <app-status-badge [status]="loan.status" />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="loans-table__actions">Actions</th>
+          <td mat-cell *matCellDef="let loan" class="loans-table__actions">
+            <button
+              mat-button
+              class="loans-table__pay"
+              [disabled]="loan.status === 'Paid'"
+              [matTooltip]="loan.status === 'Paid' ? 'Loan already paid' : 'Record a payment'"
+              [attr.aria-label]="'Record a payment for ' + loan.applicantName"
+              (click)="openPaymentDialog(loan)"
+            >
+              <mat-icon>payments</mat-icon>
+              <span>Pay</span>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      @if (!loading() && loans().length === 0) {
+        <div class="loans-card__empty">
+          <span class="loans-card__empty-icon-wrap" aria-hidden="true">
+            <mat-icon>account_balance_wallet</mat-icon>
+          </span>
+          <p class="loans-card__empty-title">No loans yet</p>
+          <p class="loans-card__empty-subtitle">
+            Create your first loan to start tracking balances and payments.
+          </p>
+          <button mat-flat-button color="primary" (click)="openCreateDialog()">
+            <mat-icon>add</mat-icon>
+            <span>New loan</span>
+          </button>
+        </div>
+      }
+    </div>
+
+    <mat-paginator
+      class="loans-card__paginator"
+      [length]="totalCount()"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      showFirstLastButtons
+      (page)="onPageChange($event)"
+    />
+  </mat-card>
+</section>
