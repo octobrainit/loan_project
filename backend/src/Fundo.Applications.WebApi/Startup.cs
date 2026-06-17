@@ -90,9 +90,13 @@ namespace Fundo.Applications.WebApi
         {
             var connectionString = _configuration.GetConnectionString("LoansDatabase");
 
-            services.AddDbContextPool<LoanWriteDbContext>(options =>
+            // Scoped DbContext (one per request). We deliberately avoid AddDbContextPool here:
+            // pooling registers the options as a singleton, which conflicts with the per-request
+            // (scoped) in-memory contexts the integration tests swap in. A scoped context is the
+            // standard, safe default; pooling can be reintroduced behind a test-aware registration.
+            services.AddDbContext<LoanWriteDbContext>(options =>
                 options.UseSqlServer(connectionString));
-            services.AddDbContextPool<LoanReadDbContext>(options =>
+            services.AddDbContext<LoanReadDbContext>(options =>
                 options.UseSqlServer(connectionString));
 
             services.AddScoped<IWriteDbContext>(provider => provider.GetRequiredService<LoanWriteDbContext>());

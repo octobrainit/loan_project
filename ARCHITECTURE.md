@@ -142,8 +142,9 @@ single middleware into an **RFC 7807 ProblemDetails** payload carrying an
   building) so it stays index-friendly and injection-safe.
 - **Writes** load the aggregate tracked by primary key, mutate via the domain, and
   `SaveChangesAsync`.
-- `AddDbContextPool` reuses contexts; everything is `async` with `CancellationToken`
-  end-to-end.
+- Contexts are registered **scoped** (one per request); everything is `async` with
+  `CancellationToken` end-to-end. (`AddDbContextPool` is an easy follow-up; it is kept
+  off so the integration tests can cleanly swap in a per-request in-memory store.)
 
 ### 3.8 Struct DTOs to avoid heap allocation
 All outputs (`LoanResponse`, `LoanListItem`, `PagedResult<T>`) are
@@ -386,7 +387,7 @@ concrete engineering obstacles encountered and how each was resolved.
   sites, plus a Roslyn analyzer (`FUNDO001`) *and* an architecture test that break the
   build if a query touches the write context.
 - **Performance posture** (~150 req/s mindset): `struct` DTOs, `AsNoTracking` +
-  projection on reads, pooled contexts, and Brotli/Gzip response compression.
+  projection on reads, scoped contexts, and Brotli/Gzip response compression.
 - **Observability & security**: structured JSON logging with a correlation id + W3C
   trace id; Keycloak + **Google federated, transparent login** (well beyond a simple
   JWT), with secrets kept out of source control.
@@ -414,6 +415,7 @@ concrete engineering obstacles encountered and how each was resolved.
 | A `409` (overpayment) was returned by the API but **not shown** in the UI (the snackbar was hidden behind the open modal) | The dialogs now render the `ProblemDetails.errors` in an **inline banner** (left accent border, error tint) and stay open on error; the global snackbar is top-positioned and styled, with a success variant. |
 | The UI looked **bare** | Root cause: no Angular Material theme had been applied (`styles.css` was 67 bytes). Applied the Material 3 `mat.theme()`, then the UX/UI refinement pass in §10.1. |
 | The front-end `node_modules` ended up with **Linux binaries** (from CI/sandbox installs) and failed `npm start` on macOS | Clean reinstall on the target machine (`rm -rf node_modules .angular && npm install`), or simply run the front-end via Docker (built inside a Linux container). |
+| CI test failures surfaced two **test-harness** issues: unit handler tests saw empty reads, and the integration host failed to build (`Cannot consume scoped DbContextOptions from singleton IDbContextPool`) | Shared a single `InMemoryDatabaseRoot` between the read/write contexts in the unit test factory (so seeded data is visible across the two context types), and switched production to a scoped `AddDbContext` (removing the pool-vs-scope lifetime clash with the test's in-memory override). Product code was correct; both were wiring fixes. |
 
 ### 10.3 Verification note (transparent)
 The development sandbox could reach npm but **not NuGet or Docker**, so the .NET build,
